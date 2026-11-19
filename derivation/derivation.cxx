@@ -174,19 +174,18 @@ int main(int argc, char **argv)
          values.emplace_back(model->MakeField<double>(fieldName));
       }
 
-      std::unique_ptr<ROOT::Internal::RPageSink> sink;
       if (dryRun) {
-         sink = std::make_unique<ROOT::Experimental::Internal::RPageNullSink>("Events", opts);
+         auto sink = std::make_unique<ROOT::Experimental::Internal::RPageNullSink>("Events", opts);
+         writers.emplace_back(ROOT::Internal::CreateRNTupleWriter(std::move(model), std::move(sink)));
       } else {
          const std::string fileName = "NTPL_" + std::to_string(i) + ".root";
          if (append) {
             files.emplace_back(TFile::Open(fileName.c_str(), "RECREATE"));
-            sink = std::make_unique<ROOT::Internal::RPageSinkFile>("Events", *files.back(), opts);
+            writers.emplace_back(ROOT::RNTupleWriter::Append(std::move(model), "Events", *files.back(), opts));
          } else {
-            sink = std::make_unique<ROOT::Internal::RPageSinkFile>("Events", fileName, opts);
+            writers.emplace_back(ROOT::RNTupleWriter::Recreate(std::move(model), "Events", fileName, opts));
          }
       }
-      writers.emplace_back(ROOT::Internal::CreateRNTupleWriter(std::move(model), std::move(sink)));
    }
 
    auto ts_schema = std::chrono::steady_clock::now();

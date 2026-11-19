@@ -79,6 +79,7 @@ int main(int argc, char **argv)
       auto f = model->MakeField<double>("f");
       ROOT::RNTupleWriteOptions wopts;
       wopts.SetMaxUnzippedPageSize(16);
+      wopts.SetClusterGroupPageThreshold(0);
       auto writer = ROOT::RNTupleWriter::Recreate(std::move(model), "ntpl", kFileName, wopts);
 
       for (int c = 0; c < 10 * writeClusterGroups; ++c) {
