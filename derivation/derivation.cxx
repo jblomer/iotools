@@ -136,10 +136,13 @@ int main(int argc, char **argv)
       printf("Writing only zero bytes, no RNG\n");
    }
 
-   auto ts_begin = std::chrono::steady_clock::now();
-
    std::vector<std::shared_ptr<double>> values;
-   values.reserve(nFiles * nFieldsPerFile);
+   values.resize(nFiles * nFieldsPerFile);
+   values.clear();
+
+   std::cout << "RSS at startup (values initialized): " << GetRSS() << " MiB\n";
+
+   auto ts_begin = std::chrono::steady_clock::now();
 
    std::vector<std::unique_ptr<TFile>> files;
    std::vector<std::unique_ptr<ROOT::RNTupleWriter>> writers;
